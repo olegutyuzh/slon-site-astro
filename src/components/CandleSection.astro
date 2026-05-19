@@ -1,0 +1,136 @@
+---
+// CandleSection.astro — інтерактивна частина (єдина на сайті).
+// Кнопка "Запалити свічку" викликає Netlify Function,
+// функція пише в Supabase/Turso, повертає оновлений лічильник.
+//
+// Це "острів" (island): JS виконається лише тут, решта сторінки — статика.
+---
+
+<section class="candle-section" id="gratitude">
+  <p class="candle-section__eyebrow">Кожен голос — частина памʼяті</p>
+  <h2 class="candle-section__title">Вшанувати памʼять</h2>
+  <p class="candle-section__desc">
+    Якщо ви знали Ігоря або хочете залишити слова — зробіть це тут.
+  </p>
+
+  <div class="candle-section__actions">
+    <button
+      type="button"
+      class="candle-btn"
+      data-candle-btn
+      aria-label="Запалити свічку"
+    >
+      <img src="/img/candle.svg" alt="" width="32" height="32" />
+      <span>Запалити свічку</span>
+    </button>
+
+    <a href="/memory-new" class="words-btn">
+      <img src="/img/message.svg" alt="" width="32" height="32" />
+      <span>Залишити слова</span>
+    </a>
+  </div>
+
+  <p class="candle-section__counter">
+    <span data-candle-count>—</span> свічок памʼяті вже горить
+  </p>
+
+  <!-- Модалка для імені (відкривається після кліку) -->
+  <dialog data-candle-dialog class="candle-dialog">
+    <p>Світло памʼяті горить</p>
+    <p class="candle-dialog__label">Ваше імʼя залишиться поряд</p>
+    <input type="text" data-candle-name placeholder="Ваше імʼя" maxlength="80" />
+    <div class="candle-dialog__actions">
+      <button data-candle-submit>Підписати</button>
+      <button data-candle-skip class="ghost">пропустити</button>
+    </div>
+  </dialog>
+</section>
+
+<!--
+  Скрипт виконується лише на цьому компоненті, бо вище у index.astro
+  написано <CandleSection client:visible />. До цього моменту JS навіть
+  не завантажується.
+-->
+<script>
+  import { lightCandle, getCandleCount } from '../lib/candles';
+
+  const btn = document.querySelector<HTMLButtonElement>('[data-candle-btn]');
+  const counter = document.querySelector<HTMLSpanElement>('[data-candle-count]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-candle-dialog]');
+  const nameInput = document.querySelector<HTMLInputElement>('[data-candle-name]');
+  const submitBtn = document.querySelector<HTMLButtonElement>('[data-candle-submit]');
+  const skipBtn = document.querySelector<HTMLButtonElement>('[data-candle-skip]');
+
+  // 1. Відразу запитуємо актуальну кількість
+  getCandleCount().then((count) => {
+    if (counter) counter.textContent = String(count);
+  });
+
+  // 2. Клік на кнопку → відкриваємо модалку
+  btn?.addEventListener('click', () => {
+    dialog?.showModal();
+  });
+
+  // 3. Підтвердження → відправка на сервер
+  async function submit(name: string | null) {
+    try {
+      const result = await lightCandle(name);
+      if (counter) counter.textContent = String(result.total);
+      dialog?.close();
+      // Показати тост "Вашу свічку запалено"
+      showToast('Свічку запалено');
+    } catch (e) {
+      console.error(e);
+      showToast('Не вдалось. Спробуйте ще раз.');
+    }
+  }
+
+  submitBtn?.addEventListener('click', () => {
+    submit(nameInput?.value.trim() || null);
+  });
+
+  skipBtn?.addEventListener('click', () => submit(null));
+
+  function showToast(msg: string) {
+    // Простенький тост-нотифікатор
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+</script>
+
+<style>
+  .candle-section {
+    padding: 5rem 1.5rem;
+    text-align: center;
+    background: var(--bg-secondary);
+  }
+
+  .candle-section__actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-block: 2rem;
+  }
+
+  .candle-btn,
+  .words-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border: 1px solid var(--accent);
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+  }
+
+  .candle-btn:hover {
+    background: var(--accent-soft);
+  }
+</style>

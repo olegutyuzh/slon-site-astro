@@ -1,0 +1,41 @@
+---
+// index.astro — головна сторінка (UA-версія).
+// Демонструє, як index стає коротким і декларативним:
+// всі секції винесені в окремі компоненти.
+
+import MemorialLayout from '../layouts/MemorialLayout.astro';
+import Hero from '../components/Hero.astro';
+import AboutSection from '../components/AboutSection.astro';
+import WarPath from '../components/WarPath.astro';
+import LifeFragments from '../components/LifeFragments.astro';
+import Symbols from '../components/Symbols.astro';
+import Artifacts from '../components/Artifacts.astro';
+import MemoriesQuotes from '../components/MemoriesQuotes.astro';
+import CandleSection from '../components/CandleSection.astro';
+
+import { getCollection } from 'astro:content';
+
+// Тягнемо featured-спогади для секції цитат
+const allMemories = await getCollection('memories', ({ data }) => {
+  return data.locale === 'ua' && data.featured === true;
+});
+const featuredMemories = allMemories.sort((a, b) => a.data.order - b.data.order);
+---
+
+<MemorialLayout
+  title="Світла памʼять Ігоря Утюжа — його сила та доброта живуть далі"
+  description="Меморіальна сторінка, присвячена Ігорю «Слону» Утюжу — захиснику України. 18.04.1996 — 07.12.2023."
+  locale="ua"
+>
+  <Hero />
+  <AboutSection />
+  <WarPath />
+  <LifeFragments />
+  <Symbols />
+  <Artifacts />
+  <MemoriesQuotes memories={featuredMemories} />
+
+  <!-- Єдиний інтерактивний острів на сторінці.
+       client:visible — JS завантажиться тільки коли блок з'явиться у viewport. -->
+  <CandleSection client:visible />
+</MemorialLayout>

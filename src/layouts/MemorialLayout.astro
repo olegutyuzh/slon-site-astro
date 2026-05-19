@@ -1,0 +1,25 @@
+---
+// MemorialLayout.astro — додає Header і Footer поверх BaseLayout.
+// Більшість сторінок використовують саме його.
+
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  locale?: 'ua' | 'en';
+}
+
+const { title, description, ogImage, locale = 'ua' } = Astro.props;
+---
+
+<BaseLayout {title} {description} {ogImage} {locale}>
+  <Header {locale} />
+  <main>
+    <slot />
+  </main>
+  <Footer {locale} />
+</BaseLayout>

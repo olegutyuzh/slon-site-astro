@@ -1,0 +1,31 @@
+---
+// memories.astro — сторінка /memories зі всіма спогадами.
+// Генерується статично під час білду з Markdown-файлів.
+
+import MemorialLayout from '../layouts/MemorialLayout.astro';
+import MemoryCard from '../components/MemoryCard.astro';
+import { getCollection } from 'astro:content';
+
+// Беремо ВСІ спогади українською, сортуємо за датою
+const memories = (await getCollection('memories', ({ data }) => data.locale === 'ua'))
+  .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+---
+
+<MemorialLayout
+  title="Спогади — Ігор «Слон» Утюж"
+  description="Спогади рідних, друзів і побратимів про Ігоря Утюжа."
+  locale="ua"
+>
+  <section class="memories-page">
+    <h1>Спогади</h1>
+    <p class="memories-page__intro">
+      Кожен голос — частина памʼяті. Тут зібрані слова тих, хто знав Ігоря.
+    </p>
+
+    <div class="memories-page__grid">
+      {memories.map((memory) => <MemoryCard memory={memory} />)}
+    </div>
+
+    <a href="/memory-new" class="add-memory-link">+ Додати свій спогад</a>
+  </section>
+</MemorialLayout>

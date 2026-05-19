@@ -1,0 +1,82 @@
+---
+// MemoriesQuotes.astro — секція "Слова, які залишились" на головній.
+// Рендериться зі спогадів, які лежать у src/content/memories/*.md
+
+import type { CollectionEntry } from 'astro:content';
+import { useTranslations, getLocalizedPath } from '../lib/i18n';
+
+interface Props {
+  memories: CollectionEntry<'memories'>[];
+}
+
+const { memories } = Astro.props;
+const t = useTranslations(Astro.currentLocale);
+const locale = Astro.currentLocale === 'en' ? 'en' : 'ua';
+---
+
+<section class="memories" id="memories">
+  <p class="memories__eyebrow">Хто памʼятає</p>
+  <h2 class="memories__title">Слова, які залишились</h2>
+
+  <div class="memories__grid">
+    {memories.map(async (memory) => {
+      // Кожен Markdown-файл має .render() для отримання HTML
+      const { Content } = await memory.render();
+      return (
+        <article class="memory-quote">
+          <span class="memory-quote__mark">«</span>
+          <div class="memory-quote__text">
+            <Content />
+          </div>
+          <footer class="memory-quote__author">
+            — {memory.data.author}
+            {memory.data.relation && (
+              <span class="memory-quote__relation">, {memory.data.relation}</span>
+            )}
+          </footer>
+        </article>
+      );
+    })}
+  </div>
+
+  <a href={getLocalizedPath('/memories', locale)} class="memories__more">
+    Читати всі →
+  </a>
+
+  <p class="memories__note">Кожен голос — частина памʼяті</p>
+</section>
+
+<style>
+  .memories {
+    padding: 5rem 1.5rem;
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  .memories__grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    margin-block: 3rem;
+  }
+
+  .memory-quote {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: 8px;
+    position: relative;
+  }
+
+  .memory-quote__mark {
+    font-size: 4rem;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.4;
+  }
+
+  .memory-quote__author {
+    margin-top: 1rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+</style>
